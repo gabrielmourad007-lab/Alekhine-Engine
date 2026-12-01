@@ -106,6 +106,7 @@ std::string board_t::to_string() const {
   return text;
 }
 
+
 std::vector<move_t> board_t::pseudo_legal_moves() const {
     std::vector<move_t> moves;
     for ( int sq = 0; sq < square_count; sq++ ) {
