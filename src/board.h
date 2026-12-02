@@ -30,6 +30,10 @@ class board_t {
 public:
   std::vector<const piece_t*> squares;
   color_t side_to_move;
+  bool white_can_castle_kingside = true;
+  bool white_can_castle_queenside = true;
+  bool black_can_castle_kingside = true;
+  bool black_can_castle_queenside = true;
 
   board_t();
 
