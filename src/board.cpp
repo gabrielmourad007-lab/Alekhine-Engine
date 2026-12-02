@@ -88,6 +88,22 @@ bool board_t::apply_move(const move_t &m) {
     squares[rook_to] = squares[rook_from];
     squares[rook_from] = nullptr;
   }
+  if(m.from == 4 || m.to == 4) {
+    white_can_castle_kingside = false;
+    white_can_castle_queenside = false;
+  }
+  if(m.from == 60 || m.to == 60) {
+    black_can_castle_kingside = false;
+    black_can_castle_queenside = false;
+  }
+  if(m.from == 7 || m.to == 7)
+    white_can_castle_kingside = false;
+  if(m.from == 0 || m.to == 0)
+    white_can_castle_queenside = false;
+  if(m.from == 63 || m.to == 63)
+    black_can_castle_kingside = false;
+  if(m.from == 56 || m.to == 56)
+    black_can_castle_queenside = false;
 
   squares[m.to] = moving;
   squares[m.from] = nullptr;
