@@ -82,6 +82,12 @@ bool board_t::apply_move(const move_t &m) {
 
   if(m.promotion != type_t::EMPTY)                 
     moving = get_piece(moving->color, m.promotion);
+  if(moving->type == type_t::KING && (m.to - m.from == 2 || m.from - m.to == 2)) {
+    const int rook_from = m.to > m.from ? m.from + 3 : m.from - 4;
+    const int rook_to = m.to > m.from ? m.from + 2 : m.from - 2;
+    squares[rook_to] = squares[rook_from];
+    squares[rook_from] = nullptr;
+  }
 
   squares[m.to] = moving;
   squares[m.from] = nullptr;
