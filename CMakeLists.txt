@@ -14,8 +14,9 @@ endif()
 
 add_library(alekhine_core)
 target_sources(alekhine_core PRIVATE
-  src/board.cpp
-  src/piece.cpp) #add all .cpp files here for compilation
+  src/core/board.cpp
+  src/core/piece.cpp
+  src/io/uci.cpp) #add all .cpp files here for compilation
 
 target_include_directories(alekhine_core PUBLIC src)
 target_compile_options(alekhine_core PRIVATE -Wall -Wextra -Wpedantic)

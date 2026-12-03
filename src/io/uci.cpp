@@ -1,12 +1,12 @@
-#include "../core/move.hpp"
+#include "../core/board.hpp"
 
 #include <vector>
 #include <stdexcept>
 
 namespace uci{
 
-move_t from_uci(const std::string& s, std::vector<move_t>& legal_moves) {
-    for (const move_t& m : legal_moves)
+move_t from_uci(const std::string& s, board_t &board) {
+    for (const move_t& m : board.legal_moves())
         if (to_uci(m) == s) return m;
     throw std::runtime_error("Illegal move: " + s);
 }

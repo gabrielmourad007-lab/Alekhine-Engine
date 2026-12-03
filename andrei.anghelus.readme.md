@@ -12,3 +12,4 @@ Github: AnghelusAndrei
  - move history
  - attacking and check detection
  - refactored board and move classes
+ - setup a simple start to the main architecture

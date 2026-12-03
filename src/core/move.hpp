@@ -51,7 +51,7 @@ private:
 
 
 namespace uci{
-    move_t from_uci(const std::string& s);
+    move_t from_uci(const std::string& s, board_t &board);
     std::string to_uci(const move_t &m);
 }
 

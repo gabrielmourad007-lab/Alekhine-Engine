@@ -4,13 +4,8 @@
 #include <string_view>
 #include <vector>
 
-struct move_t{
-    char fromFile;
-    char fromRank;
-    char toFile;
-    char toRank;
-    char prom;
-};
+#include "engine/random_player.hpp"
+
 
 int main(int argc, char* argv[]){
     std::string historyPath;
@@ -39,25 +34,16 @@ int main(int argc, char* argv[]){
     if(!fout)
         std::cout<<"Error: cannot write to move file\n";
     
+    board_t board;
+
     while(fin>>token){
-        history.push_back(move_t{
-            .fromFile = token[0], 
-            .fromRank = token[1], 
-            .toFile = token[2], 
-            .toRank = token[3], 
-            .prom = (token.size() <= 4) ? '0' : token[4]
-        });
+        board.apply_move(uci::from_uci(token, board));
     }
 
-    //feed history to the engine and get a move
-    //output the move below
-    //feel free to move the move_t struct somewhere else and modify it
 
-    if(history.size() % 2 == 0)
-        fout<<"e2e4\n";
-    else
-        fout<<"e7e5\n";
-
-
+    random_player_t random_bot = random_player_t();
+    const move_t best = random_bot.choose_move(board, config_t{});
+    fout<<uci::to_uci(best)<<"\n";
+    
     return 0;
 }
