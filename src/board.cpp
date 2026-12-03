@@ -172,4 +172,28 @@ int board_t::find_king(color_t color) const {
 
   return -1;
 }
+std::vector<move_t> board_t::legal_moves() const {
+  const color_t me = side_to_move;
+  const color_t enemy = me == color_t::WHITE ? color_t::BLACK : color_t::WHITE;
+  std::vector<move_t> result;
+
+  for(const move_t& m : pseudo_legal_moves()) {
+    const piece_t* moving = squares[m.from];
+
+    if(moving->type == type_t::KING && (m.to - m.from == 2 || m.from - m.to == 2)) {
+      const int middle = (m.from + m.to) / 2;
+      if(is_square_attacked(m.from, enemy) || is_square_attacked(middle, enemy))
+        continue;
+    }
+
+    board_t copy = *this;
+    copy.apply_move(m);
+    if(copy.is_square_attacked(copy.find_king(me), enemy))
+      continue;
+
+    result.push_back(m);
+  }
+
+  return result;
+}
 

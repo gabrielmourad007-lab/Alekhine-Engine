@@ -194,6 +194,21 @@ std::vector<move_t> king_t::get_moves(const board_t& board, int sq) const {
 		const piece_t* p = board.squares[target];
 		if ( p == nullptr || p->color != color ) v.emplace_back(sq, target);
 	}
+const int home_rank = (color == color_t::WHITE) ? 0 : 7;
+	const int king_square = square_index(4, home_rank);
+	const bool can_kingside = (color == color_t::WHITE) ? board.white_can_castle_kingside : board.black_can_castle_kingside;
+	const bool can_queenside = (color == color_t::WHITE) ? board.white_can_castle_queenside : board.black_can_castle_queenside;
+
+	if ( sq == king_square ) {
+		if ( can_kingside && board.squares[square_index(5, home_rank)] == nullptr && board.squares[square_index(6, home_rank)] == nullptr ) {
+			v.emplace_back(sq, square_index(6, home_rank));
+		}
+		if ( can_queenside && board.squares[square_index(1, home_rank)] == nullptr && board.squares[square_index(2, home_rank)] == nullptr && board.squares[square_index(3, home_rank)] == nullptr ) {
+			v.emplace_back(sq, square_index(2, home_rank));
+		}
+	}
+
 
 	return v;
 }
+
