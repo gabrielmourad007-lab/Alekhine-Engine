@@ -11,3 +11,4 @@ Github: AnghelusAndrei
  - implemented legal moves
  - move history
  - attacking and check detection
+ - refactored board and move classes

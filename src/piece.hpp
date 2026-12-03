@@ -1,8 +1,8 @@
-#ifndef _PIECE_H_
-#define _PIECE_H_
+#ifndef _PIECE_HPP_
+#define _PIECE_HPP_
 
 #include "constants.h"
-#include "move.h"
+#include "move.hpp"
 
 #include <vector>
 
@@ -17,6 +17,7 @@ public:
 	virtual ~piece_t() = default;
 	virtual std::vector<move_t> get_moves(const board_t&, int) const  = 0;
 };
+
 
 class pawn_t : public piece_t {
 public:

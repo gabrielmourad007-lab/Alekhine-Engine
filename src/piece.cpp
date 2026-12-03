@@ -1,5 +1,5 @@
-#include "piece.h"
-#include "board.h"
+#include "piece.hpp"
+#include "board.hpp"
 
 namespace {
 	void add_pawn_move(std::vector<move_t> &moves, int from, int to, int last_rank) {
@@ -41,26 +41,13 @@ namespace {
 	}
 }
 
-piece_t::piece_t(color_t color, type_t type)
-	: color { color }, type { type } {}
-
-pawn_t::pawn_t(color_t color)
-	: piece_t { color, type_t::PAWN } {}
-
-knight_t::knight_t(color_t color)
-	: piece_t { color, type_t::KNIGHT } {}
-
-bishop_t::bishop_t(color_t color)
-	: piece_t { color, type_t::BISHOP } {}
-
-rook_t::rook_t(color_t color)
-	: piece_t { color, type_t::ROOK } {}
-
-queen_t::queen_t(color_t color)
-	: piece_t { color, type_t::QUEEN } {}
-
-king_t::king_t(color_t color)
-	: piece_t { color, type_t::KING } {}
+piece_t::piece_t(color_t color, type_t type) : color{color}, type{type} {}
+pawn_t::pawn_t(color_t c)     : piece_t{c, type_t::PAWN} {}
+knight_t::knight_t(color_t c) : piece_t{c, type_t::KNIGHT} {}
+bishop_t::bishop_t(color_t c) : piece_t{c, type_t::BISHOP} {}
+rook_t::rook_t(color_t c)     : piece_t{c, type_t::ROOK} {}
+queen_t::queen_t(color_t c)   : piece_t{c, type_t::QUEEN} {}
+king_t::king_t(color_t c)     : piece_t{c, type_t::KING} {}
 
 std::vector<move_t> pawn_t::get_moves(const board_t& board, int sq) const{
 	std::vector<move_t> v;
@@ -179,7 +166,7 @@ std::vector<move_t> queen_t::get_moves(const board_t& board, int sq) const{
 std::vector<move_t> king_t::get_moves(const board_t& board, int sq) const {
 	std::vector<move_t> v;
 
-	static constexpr int dir[4][2] = { {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1} };
+	static constexpr int dir[8][2] = { {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1} };
 	
 	const int file = file_of(sq);
 	const int rank = rank_of(sq);
@@ -194,10 +181,11 @@ std::vector<move_t> king_t::get_moves(const board_t& board, int sq) const {
 		const piece_t* p = board.squares[target];
 		if ( p == nullptr || p->color != color ) v.emplace_back(sq, target);
 	}
-const int home_rank = (color == color_t::WHITE) ? 0 : 7;
+	
+	const int home_rank = (color == color_t::WHITE) ? 0 : 7;
 	const int king_square = square_index(4, home_rank);
-	const bool can_kingside = (color == color_t::WHITE) ? board.white_can_castle_kingside : board.black_can_castle_kingside;
-	const bool can_queenside = (color == color_t::WHITE) ? board.white_can_castle_queenside : board.black_can_castle_queenside;
+	const bool can_kingside = (color == color_t::WHITE) ? board.castling & 0b0001 : board.castling & 0b0100; // WK : BK
+	const bool can_queenside = (color == color_t::WHITE) ? board.castling & 0b0010 : board.castling & 0b1000; // WQ : BQ
 
 	if ( sq == king_square ) {
 		if ( can_kingside && board.squares[square_index(5, home_rank)] == nullptr && board.squares[square_index(6, home_rank)] == nullptr ) {
