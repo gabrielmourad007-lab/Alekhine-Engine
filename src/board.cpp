@@ -84,7 +84,7 @@ bool board_t::apply_move(const move_t &m) {
     moving = get_piece(moving->color, m.promotion);
   if(moving->type == type_t::KING && (m.to - m.from == 2 || m.from - m.to == 2)) {
     const int rook_from = m.to > m.from ? m.from + 3 : m.from - 4;
-    const int rook_to = m.to > m.from ? m.from + 2 : m.from - 2;
+    const int rook_to = m.to > m.from ? m.from + 1 : m.from - 1;
     squares[rook_to] = squares[rook_from];
     squares[rook_from] = nullptr;
   }
@@ -140,4 +140,29 @@ std::vector<move_t> board_t::pseudo_legal_moves() const {
       moves.insert(moves.end(), piece_moves.begin(), piece_moves.end());
     }
     return moves;
+}
+bool board_t::is_square_attacked(int sq, color_t by) const {
+  for(int i = 0; i < square_count; i++) {
+    const piece_t* piece = squares[i];
+
+    if(piece == nullptr || piece->color != by)
+      continue;
+
+    std::vector<move_t> moves = piece->get_moves(*this, i);
+
+    for(const move_t& m : moves) {
+      if(m.to == sq)
+        return true;
+    }
+  }
+
+  return false;
+}
+int board_t::find_king(color_t color) const {
+  for(int i = 0; i < square_count; i++) {
+    if(squares[i] != nullptr && squares[i]->type == type_t::KING && squares[i]->color == color)
+      return i;
+  }
+
+  return -1;
 }
