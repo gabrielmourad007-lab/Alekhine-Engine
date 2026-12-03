@@ -179,7 +179,7 @@ std::vector<move_t> queen_t::get_moves(const board_t& board, int sq) const{
 std::vector<move_t> king_t::get_moves(const board_t& board, int sq) const {
 	std::vector<move_t> v;
 
-	static constexpr int dir[4][2] = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
+	static constexpr int dir[4][2] = { {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1} };
 	
 	const int file = file_of(sq);
 	const int rank = rank_of(sq);
