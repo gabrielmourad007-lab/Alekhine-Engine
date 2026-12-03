@@ -43,8 +43,9 @@ public:
 
   void set_starting_position();
   std::string to_string() const;
-  bool apply_move(move_t &m);
   void rewind_move();
+  bool apply_move(const move_t &m);
+  void update_castling_rights(const move_t &m);
 
   std::vector<move_t> pseudo_legal_moves();
   std::vector<move_t> legal_moves();
