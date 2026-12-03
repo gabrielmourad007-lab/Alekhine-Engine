@@ -101,6 +101,29 @@ std::vector<move_t> pawn_t::get_moves(const board_t& board, int sq) const{
 	}
 
 	/// en-pansant is an TODO - not finished
+	/*
+	move_t last_move;
+	if(last_move.promotion == type_t::PAWN) {
+		const int last_from = last_move.from;
+		const int last_to = last_move.to;
+
+		const int lm_from_file = file_of(last_from);
+		const int lm_from_rank = rank_of(last_from);
+		const int lm_to_file = file_of(last_to);
+		const int lm_to_rank = rank_of(last_to);
+
+		if(abs(lm_to_rank - lm_from_rank) == 2) {
+			// the enemy pawn advanced two squares on the previous turn
+			if(rank == lm_to_rank && abs(file - lm_to_file) == 1) {
+				const int ep_file = lm_to_file;
+				const int ep_rank = rank + dir;
+				const int ep_target = square_index(ep_file, ep_rank);
+				add_pawn_move(v, sq, ep_target, last_rank);
+			}
+		}
+	}
+	*/
+
 	return v;
 }
 
