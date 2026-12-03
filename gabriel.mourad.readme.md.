@@ -9,3 +9,8 @@ GitHub: gabrielmourad007
 -Implemented board v0 in board.h and board.cpp : starting position, turn tracking, basic moves with captures, and to_string for debugging.
 -Discussed with the TA how to store pieces: an array of pointers, so each piece's own get_moves runs (polymorphism).
 -Plan for next week: Switch the board to piece pointers, with delete on capture and a destructor Add promotion, castling and en passant.
+
+## Week 2
+- Understand castling and implementing it step by step with help of team-mates
+-
+

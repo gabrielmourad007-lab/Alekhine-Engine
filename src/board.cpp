@@ -70,24 +70,13 @@ void board_t::set_starting_position() {
   }
 
   side_to_move = color_t::WHITE;
+  white_can_castle_kingside = true;
+  white_can_castle_queenside = true;
+  black_can_castle_kingside = true;
+  black_can_castle_queenside = true;
 }
 
-bool board_t::apply_move(const move_t &m) {
-  if(!is_valid_square(m.from) || !is_valid_square(m.to))
-    return false;
-
-  const piece_t* moving = squares[m.from];
-  if(moving == nullptr || moving->color != side_to_move)
-    return false;
-
-  if(m.promotion != type_t::EMPTY)                 
-    moving = get_piece(moving->color, m.promotion);
-  if(moving->type == type_t::KING && (m.to - m.from == 2 || m.from - m.to == 2)) {
-    const int rook_from = m.to > m.from ? m.from + 3 : m.from - 4;
-    const int rook_to = m.to > m.from ? m.from + 1 : m.from - 1;
-    squares[rook_to] = squares[rook_from];
-    squares[rook_from] = nullptr;
-  }
+void board_t::update_castling_rights(const move_t &m) {
   if(m.from == 4 || m.to == 4) {
     white_can_castle_kingside = false;
     white_can_castle_queenside = false;
@@ -104,7 +93,24 @@ bool board_t::apply_move(const move_t &m) {
     black_can_castle_kingside = false;
   if(m.from == 56 || m.to == 56)
     black_can_castle_queenside = false;
+}
+bool board_t::apply_move(const move_t &m) {
+  if(!is_valid_square(m.from) || !is_valid_square(m.to))
+    return false;
 
+  const piece_t* moving = squares[m.from];
+  if(moving == nullptr || moving->color != side_to_move)
+    return false;
+
+  if(m.promotion != type_t::EMPTY)                 
+    moving = get_piece(moving->color, m.promotion);
+  if(moving->type == type_t::KING && (m.to - m.from == 2 || m.from - m.to == 2)) {
+    const int rook_from = m.to > m.from ? m.from + 3 : m.from - 4;
+    const int rook_to = m.to > m.from ? m.from + 1 : m.from - 1;
+    squares[rook_to] = squares[rook_from];
+    squares[rook_from] = nullptr;
+  }
+  update_castling_rights(m);
   squares[m.to] = moving;
   squares[m.from] = nullptr;
 
@@ -166,3 +172,4 @@ int board_t::find_king(color_t color) const {
 
   return -1;
 }
+
