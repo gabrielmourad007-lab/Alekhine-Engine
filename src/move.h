@@ -7,11 +7,13 @@
 struct move_t {
     int from = 0;
     int to = 0;
+    const piece_t *captured = nullptr;
     type_t promotion = type_t::EMPTY;
 
     move_t() = default;
     move_t(int f, int t, type_t promo = type_t::EMPTY) : from(f), to(t), promotion(promo) {}
 
+    inline void set_capture(const piece_t *capture) {captured = capture;};
     static move_t from_uci(const std::string& s) {
         int from = (s[0] - 'a') + (s[1] - '1') * 8;
         int to = (s[2] - 'a') + (s[3] - '1') * 8;

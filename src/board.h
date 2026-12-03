@@ -5,8 +5,10 @@
 #include "piece.h"
 #include "move.h"
 
+#include <stdexcept>
 #include <string>
 #include <vector>
+#include <stack>
 
 constexpr int square_count = 64;
 
@@ -28,7 +30,9 @@ constexpr bool is_valid_square(int square) {
 
 class board_t {
 public:
+
   std::vector<const piece_t*> squares;
+  std::stack<move_t*> history;
   color_t side_to_move;
   bool white_can_castle_kingside = true;
   bool white_can_castle_queenside = true;
@@ -39,11 +43,12 @@ public:
 
   void set_starting_position();
   std::string to_string() const;
-  bool apply_move(const move_t &m);
+  bool apply_move(move_t &m);
+  void rewind_move();
 
-  std::vector<move_t> pseudo_legal_moves() const;
-  std::vector<move_t> legal_moves() const;
-  bool is_square_attacked(int sq, color_t by) const;
-  int find_king(color_t color) const;
+  std::vector<move_t> pseudo_legal_moves();
+  std::vector<move_t> legal_moves();
+  bool is_square_attacked(int sq);
+  int find_king(color_t color);
 };
 #endif

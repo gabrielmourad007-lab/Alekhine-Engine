@@ -1,1 +1,13 @@
-Got the first output, wrote a first CMakeLists.txt and did the input file reading and output file writing.
+# Andrei Anghelus
+
+Github: AnghelusAndrei
+
+# Week 1
+ - first output, 
+ - wrote a first CMakeLists.txt
+ - input file reading and output file writing.
+
+# Week 2
+ - implemented legal moves
+ - move history
+ - attacking and check detection

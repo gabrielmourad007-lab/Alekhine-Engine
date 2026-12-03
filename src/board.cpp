@@ -72,7 +72,7 @@ void board_t::set_starting_position() {
   side_to_move = color_t::WHITE;
 }
 
-bool board_t::apply_move(const move_t &m) {
+bool board_t::apply_move(move_t &m) {
   if(!is_valid_square(m.from) || !is_valid_square(m.to))
     return false;
 
@@ -105,12 +105,24 @@ bool board_t::apply_move(const move_t &m) {
   if(m.from == 56 || m.to == 56)
     black_can_castle_queenside = false;
 
-  squares[m.to] = moving;
+  if (squares[m.to] != nullptr)
+    m.set_capture(squares[m.to]);
+  
+  squares[m.to] = squares[m.from];
   squares[m.from] = nullptr;
+
+  history.push(&m);
 
   side_to_move
     = side_to_move == color_t::WHITE ? color_t::BLACK : color_t::WHITE;
   return true;
+}
+
+void board_t::rewind_move(){
+  move_t *last_move = history.top();
+  history.pop();
+  squares[last_move->from] = squares[last_move->to];
+  squares[last_move->to] = last_move->captured;
 }
 
 std::string board_t::to_string() const {
@@ -129,7 +141,7 @@ std::string board_t::to_string() const {
 }
 
 
-std::vector<move_t> board_t::pseudo_legal_moves() const {
+std::vector<move_t> board_t::pseudo_legal_moves(){
     std::vector<move_t> moves;
     for ( int sq = 0; sq < square_count; sq++ ) {
       const piece_t* piece = squares[sq];
@@ -140,4 +152,112 @@ std::vector<move_t> board_t::pseudo_legal_moves() const {
       moves.insert(moves.end(), piece_moves.begin(), piece_moves.end());
     }
     return moves;
+}
+
+std::vector<move_t> board_t::legal_moves(){
+    std::vector<move_t> legal_moves;
+    std::vector<move_t> total_moves = pseudo_legal_moves();
+    for (int i = 0; i < total_moves.size(); i++){
+      move_t *move = &total_moves[i];
+      bool move_applied = apply_move(*move);
+      int king_sq = find_king(side_to_move);
+      if (!is_square_attacked(king_sq)){
+        legal_moves.push_back(*move);
+      }
+      if (move_applied) rewind_move();
+    }
+    return legal_moves;
+}
+
+bool board_t::is_square_attacked(int sq){
+  const piece_t *piece = squares[sq];
+  color_t attacking_color = piece->color == color_t::WHITE ? color_t::BLACK : color_t::WHITE;
+  int rook_dirs[4][2] = {{1,0},{0,1},{-1,0},{0,-1}};
+  int bishop_dirs[4][2] = {{1,1},{-1,1},{1,-1},{-1,-1}};
+  int pawn_dirs[2][2] = {{1,piece->color == color_t::WHITE ? 1 : -1},{-1,piece->color == color_t::WHITE ? 1 : -1}};
+  int knight_dirs[8][2] = {{1,2},{-1,2},{2,1},{-2,1},{1,-2},{-1,-2},{2,-1},{-2,-1}};
+
+  for (int i = 0; i < 4; i++){
+    	const int df = rook_dirs[i][0];
+			const int dr = rook_dirs[i][1];
+			const int file = file_of(sq);
+			const int rank = rank_of(sq);
+			int next_rank = rank + dr;
+			int next_file = file + df;
+      while (next_rank >= 0 && next_rank <= 7 && next_file >= 0 && next_file <= 7 ) {
+				const int target = square_index(next_file, next_rank);
+				const piece_t* p = squares[target];
+        if (p != nullptr && p->color != attacking_color)
+          break;
+				if (p != nullptr && p->color == attacking_color){
+					if(p->type == type_t::ROOK || p->type == type_t::QUEEN)
+            return true;
+				}
+				next_rank += dr;
+				next_file += df;
+			}
+  }
+  for (int i = 0; i < 4; i++){
+    	const int df = bishop_dirs[i][0];
+			const int dr = bishop_dirs[i][1];
+			const int file = file_of(sq);
+			const int rank = rank_of(sq);
+			int next_rank = rank + dr;
+			int next_file = file + df;
+      while (next_rank >= 0 && next_rank <= 7 && next_file >= 0 && next_file <= 7 ) {
+				const int target = square_index(next_file, next_rank);
+				const piece_t* p = squares[target];
+        if (p != nullptr && p->color != attacking_color)
+          break;
+				if (p != nullptr && p->color == attacking_color){
+					if(p->type == type_t::BISHOP || p->type == type_t::QUEEN)
+            return true;
+				}
+				next_rank += dr;
+				next_file += df;
+			}
+  }
+  for(int i = 0; i < 4; i++){
+    const int df = knight_dirs[i][0];
+		const int dr = knight_dirs[i][1];
+		const int file = file_of(sq);
+		const int rank = rank_of(sq);
+		const int next_rank = rank + dr;
+		const int next_file = file + df;
+		if (next_rank < 0 || next_rank > 7 || next_file < 0 || next_file > 7 ) continue;
+		const int target = square_index(next_file, next_rank);
+		const piece_t* p = squares[target];
+		if ( p != nullptr && p->color == attacking_color){
+      if (p->type == type_t::KNIGHT)
+        return true;
+    }
+  }
+  for(int i = 0; i < 2; i++){
+    const int df = pawn_dirs[i][0];
+		const int dr = pawn_dirs[i][1];
+		const int file = file_of(sq);
+		const int rank = rank_of(sq);
+		const int next_rank = rank + dr;
+		const int next_file = file + df;
+		if (next_rank < 0 || next_rank > 7 || next_file < 0 || next_file > 7 ) continue;
+		const int target = square_index(next_file, next_rank);
+		const piece_t* p = squares[target];
+		if ( p != nullptr && p->color == attacking_color){
+      if (p->type == type_t::PAWN)
+        return true;
+    }
+  }
+  return false;
+}
+
+
+int board_t::find_king(color_t color){
+  for(int i = 0; i < 8; i++){
+    for(int j = 0; j < 8; j++){
+      int sq = square_index(i,j);
+      if(squares[sq]->color == color && squares[sq]->type == type_t::KING)
+        return sq;
+    }
+  }
+  throw std::runtime_error("Error: Could not find king");
 }
