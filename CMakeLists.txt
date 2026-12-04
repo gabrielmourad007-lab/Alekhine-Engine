@@ -24,8 +24,6 @@ target_compile_options(alekhine_core PRIVATE -Wall -Wextra -Wpedantic)
 
 add_executable(Alekhine-Engine src/main.cpp)
 target_link_libraries(Alekhine-Engine PRIVATE alekhine_core)
-add_executable(perft tests/perft.cpp)
-target_link_libraries(perft PRIVATE alekhine_core)
 
 
 #cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -35,6 +33,9 @@ target_link_libraries(perft PRIVATE alekhine_core)
 # Sandbox for quick tests: ./build/sandbox  ->  writes runtime/test.txt
 #add_executable(sandbox tests/sandbox.cpp)
 #target_link_libraries(sandbox PRIVATE alekhine_core)
+
+add_executable(perft tests/perft.cpp)
+target_link_libraries(perft PRIVATE alekhine_core)
 
 add_executable(compare tests/compare.cpp)
 target_link_libraries(compare PRIVATE alekhine_core)
