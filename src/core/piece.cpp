@@ -4,10 +4,10 @@
 namespace {
 	void add_pawn_move(std::vector<move_t> &moves, int from, int to, int last_rank) {
 		if ( rank_of(to) == last_rank ) {
-			moves.emplace_back(from, to, type_t::QUEEN);
-			moves.emplace_back(from, to, type_t::ROOK);
-			moves.emplace_back(from, to, type_t::BISHOP);
-			moves.emplace_back(from, to, type_t::KNIGHT);
+			moves.emplace_back(from, to, flag_t::QUIET, type_t::QUEEN);
+			moves.emplace_back(from, to, flag_t::QUIET, type_t::ROOK);
+			moves.emplace_back(from, to, flag_t::QUIET, type_t::BISHOP);
+			moves.emplace_back(from, to, flag_t::QUIET, type_t::KNIGHT);
 		} else {
 			moves.emplace_back(from, to);
 		}
@@ -69,7 +69,7 @@ std::vector<move_t> pawn_t::get_moves(const board_t& board, int sq) const{
 		if (rank == start_rank) {
 			const int two = square_index(file, rank + 2 * dir);
 			if (board.squares[two] == nullptr) {
-				add_pawn_move(v, sq, two, last_rank);
+				v.emplace_back(sq, two, flag_t::DOUBLE_PUSH);
 			} 
 		}
 	}
@@ -81,35 +81,14 @@ std::vector<move_t> pawn_t::get_moves(const board_t& board, int sq) const{
 			continue;
 		}
 		const int target = square_index(f, next_rank);
+		if(board.ep_square == target){ //en passant
+			v.emplace_back(sq, target, flag_t::EN_PASSANT, type_t::EMPTY, square_index(f, rank));
+		}
 		const piece_t* p = board.squares[target];
 		if ( p != nullptr && p->color != color ) {
 			add_pawn_move(v, sq, target, last_rank);
 		}
 	}
-
-	/// en-pansant is an TODO - not finished
-	/*
-	move_t last_move;
-	if(last_move.promotion == type_t::PAWN) {
-		const int last_from = last_move.from;
-		const int last_to = last_move.to;
-
-		const int lm_from_file = file_of(last_from);
-		const int lm_from_rank = rank_of(last_from);
-		const int lm_to_file = file_of(last_to);
-		const int lm_to_rank = rank_of(last_to);
-
-		if(abs(lm_to_rank - lm_from_rank) == 2) {
-			// the enemy pawn advanced two squares on the previous turn
-			if(rank == lm_to_rank && abs(file - lm_to_file) == 1) {
-				const int ep_file = lm_to_file;
-				const int ep_rank = rank + dir;
-				const int ep_target = square_index(ep_file, ep_rank);
-				add_pawn_move(v, sq, ep_target, last_rank);
-			}
-		}
-	}
-	*/
 
 	return v;
 }
@@ -189,10 +168,10 @@ std::vector<move_t> king_t::get_moves(const board_t& board, int sq) const {
 
 	if ( sq == king_square ) {
 		if ( can_kingside && board.squares[square_index(5, home_rank)] == nullptr && board.squares[square_index(6, home_rank)] == nullptr ) {
-			v.emplace_back(sq, square_index(6, home_rank));
+			v.emplace_back(sq, square_index(6, home_rank), flag_t::CASTLE, type_t::EMPTY, square_index(7, home_rank), square_index(5, home_rank));
 		}
 		if ( can_queenside && board.squares[square_index(1, home_rank)] == nullptr && board.squares[square_index(2, home_rank)] == nullptr && board.squares[square_index(3, home_rank)] == nullptr ) {
-			v.emplace_back(sq, square_index(2, home_rank));
+			v.emplace_back(sq, square_index(2, home_rank), flag_t::CASTLE, type_t::EMPTY, square_index(0, home_rank), square_index(3, home_rank));
 		}
 	}
 
