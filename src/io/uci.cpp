@@ -27,7 +27,7 @@ std::string to_uci(const move_t &m) {
         s += 'b';
     }
     else if ( m.promotion() == type_t::KNIGHT) {
-        s += 'n';
+        s += 'k';
     }
     return s;
 }
