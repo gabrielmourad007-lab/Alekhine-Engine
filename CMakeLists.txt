@@ -33,3 +33,6 @@ target_link_libraries(Alekhine-Engine PRIVATE alekhine_core)
 # Sandbox for quick tests: ./build/sandbox  ->  writes runtime/test.txt
 #add_executable(sandbox tests/sandbox.cpp)
 #target_link_libraries(sandbox PRIVATE alekhine_core)
+
+add_executable(compare tests/compare.cpp)
+target_link_libraries(compare PRIVATE alekhine_core)

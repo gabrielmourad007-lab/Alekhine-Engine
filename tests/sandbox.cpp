@@ -1,4 +1,4 @@
-#include "core/board.h"
+#include "../src/core/board.hpp"
 
 #include <fstream>
 #include <iostream>

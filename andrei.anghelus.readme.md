@@ -13,3 +13,4 @@ Github: AnghelusAndrei
  - attacking and check detection
  - refactored board and move classes
  - setup a simple start to the main architecture
+ - setup a simple test cpp file comparing 2 players

@@ -163,8 +163,8 @@ std::vector<move_t> king_t::get_moves(const board_t& board, int sq) const {
 	
 	const int home_rank = (color == color_t::WHITE) ? 0 : 7;
 	const int king_square = square_index(4, home_rank);
-	const bool can_kingside = (color == color_t::WHITE) ? board.castling & 0b0001 : board.castling & 0b0100; // WK : BK
-	const bool can_queenside = (color == color_t::WHITE) ? board.castling & 0b0010 : board.castling & 0b1000; // WQ : BQ
+	const bool can_kingside = board.can_castle(color, true); // WK : BK
+	const bool can_queenside = board.can_castle(color, false); // WQ : BQ
 
 	if ( sq == king_square ) {
 		if ( can_kingside && board.squares[square_index(5, home_rank)] == nullptr && board.squares[square_index(6, home_rank)] == nullptr ) {

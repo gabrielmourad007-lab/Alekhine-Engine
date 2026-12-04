@@ -1,12 +1,10 @@
 #include "board.hpp"
 
 #include <cctype>
+#include <cstdlib>
 #include <string_view>
 
 namespace {
-    color_t opposite(color_t c) {
-      return c == color_t::WHITE ? color_t::BLACK : color_t::WHITE;
-    }
 
     const piece_t* get_piece(color_t color, type_t type) {
       static const pawn_t   wp{color_t::WHITE}, bp{color_t::BLACK};
@@ -71,6 +69,7 @@ void board_t::set_starting_position() {
     castling = 0b1111;
     ep_square = -1;
     history = {};
+    since_last_capture = 0;
 }
 
 bool board_t::can_castle(color_t c, bool kingside) const {
@@ -91,6 +90,8 @@ void board_t::apply_move(const move_t &m) {
 
     int capture_sq = m.flag() == flag_t::EN_PASSANT ? m.from_extra() : m.to();
     history.push(played_move_t(m, squares[capture_sq], castling, ep_square));
+    if(squares[capture_sq] == nullptr) since_last_capture++;
+    else since_last_capture = 0;
 
     if (m.flag() == flag_t::EN_PASSANT)
         squares[capture_sq] = nullptr;
@@ -157,27 +158,96 @@ std::vector<move_t> board_t::pseudo_legal_moves() const {
     return moves;
 }
 
+std::vector<move_t> board_t::pseudo_legal_moves_piece(int sq) const {
+    const piece_t* piece = squares[sq];
+    if ( piece == nullptr || piece->color != side_to_move ) 
+        return {};
+    return piece->get_moves(*this, sq);
+}
+
+bool board_t::is_legal(const move_t& m) {
+    color_t our_color = side_to_move;
+    if (m.flag() == flag_t::CASTLE && (is_square_attacked(m.from(), opposite(our_color)) ||
+        is_square_attacked((m.from() + m.to()) / 2, opposite(our_color))))
+        return false;
+    apply_move(m);
+    bool ok = (!is_square_attacked(find_king(our_color), opposite(our_color)));
+    rewind_move();
+    return ok;
+}
+
+
 std::vector<move_t> board_t::legal_moves(){
     std::vector<move_t> legal_moves;
-    color_t our_color = side_to_move;
     for(const move_t& m : pseudo_legal_moves()){
-        if (m.flag() == flag_t::CASTLE && (is_square_attacked(m.from(), opposite(our_color)) ||
-            is_square_attacked((m.from() + m.to()) / 2, opposite(our_color))))
-            continue;
-        apply_move(m);
-        if (!is_square_attacked(find_king(our_color), opposite(our_color))){
-            legal_moves.push_back(m);
-        }
-        rewind_move();
+        if(is_legal(m)) legal_moves.push_back(m);
     }
     return legal_moves;
 }
 
+std::vector<move_t> board_t::legal_moves_piece(int sq){
+    std::vector<move_t> legal_moves;
+    for(const move_t& m : pseudo_legal_moves_piece(sq)){
+        if(is_legal(m)) legal_moves.push_back(m);
+    }
+    return legal_moves;
+}
+
+color_t board_t::opposite(color_t c) {
+    return c == color_t::WHITE ? color_t::BLACK : color_t::WHITE;
+}
+
+std::vector<int> board_t::attacking_pieces(int sq, color_t by) const {
+    std::vector<int> result = {};
+    int r = rank_of(sq);
+    int f = file_of(sq);
+    for(auto& d : knight_dirs){
+        int nr = r + d[1];
+        int nf = f + d[0];
+        if(nr < 0 || nr >= 8 || nf < 0 || nf >= 8)
+            continue;
+        int nsq = square_index(nf, nr);
+        if(squares[nsq] == nullptr || squares[nsq]->color != by || squares[nsq]->type != type_t::KNIGHT)
+            continue;
+        result.push_back(nsq);
+    }
+    for(auto& d : queen_dirs){
+        type_t slider = abs(d[0])+abs(d[1]) == 2 ? type_t::BISHOP : type_t::ROOK;
+        int nr = r + d[1];
+        int nf = f + d[0];
+        if(nr < 0 || nr >= 8 || nf < 0 || nf >= 8)
+            continue;
+        int nsq = square_index(nf, nr);
+        if(squares[nsq] != nullptr && squares[nsq]->color == by && squares[nsq]->type == type_t::KING)
+            result.push_back(nsq);
+        while(nr >= 0 && nr <= 7 && nf >= 0 && nf <= 7){
+            int nsq = square_index(nf, nr);
+            if(squares[nsq] == nullptr){
+                nr += d[1];
+                nf += d[0];
+                continue;
+            }
+            if(squares[nsq]->color != by)
+                break;
+            if(squares[nsq]->type == slider || squares[nsq]->type == type_t::QUEEN)
+                result.push_back(nsq);
+            break;
+        }
+    }
+    int nr = r + (by == color_t::WHITE ? -1 : 1);
+    for(int nf = f-1; nf <= f+1; nf+=2){
+        if(nr < 0 || nr >= 8 || nf < 0 || nf >= 8)
+            continue;
+        int nsq = square_index(nf, nr);
+        if(squares[nsq] == nullptr || squares[nsq]->color != by || squares[nsq]->type != type_t::PAWN)
+            continue;
+        result.push_back(nsq);
+    }
+    return result;
+}
+
 bool board_t::is_square_attacked(int sq, color_t by) const {
-    //This will be used a lot so it needs to be fast,
-    //its currently manually checking all possible possition 
-    //where it could be attacked from
-    //TODO: simplify with bidboards
+    //same as attacking_pieces but faster with early return
     int r = rank_of(sq);
     int f = file_of(sq);
     for(auto& d : knight_dirs){
