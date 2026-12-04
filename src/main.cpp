@@ -41,8 +41,8 @@ int main(int argc, char* argv[]){
     }
 
 
-    random_player_t random_bot = random_player_t();
-    const move_t best = random_bot.choose_move(board, config_t{});
+    random_player_t random_bot;
+    move_t best = random_bot.choose_move(board, config_t{});
     fout<<uci::to_uci(best)<<"\n";
     
     return 0;

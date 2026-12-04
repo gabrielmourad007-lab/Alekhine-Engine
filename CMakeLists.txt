@@ -16,7 +16,8 @@ add_library(alekhine_core)
 target_sources(alekhine_core PRIVATE
   src/core/board.cpp
   src/core/piece.cpp
-  src/io/uci.cpp) #add all .cpp files here for compilation
+  src/io/uci.cpp
+  src/engine/random_player.cpp) #add all .cpp files here for compilation
 
 target_include_directories(alekhine_core PUBLIC src)
 target_compile_options(alekhine_core PRIVATE -Wall -Wextra -Wpedantic)
@@ -30,5 +31,5 @@ target_link_libraries(Alekhine-Engine PRIVATE alekhine_core)
 #./build/Alekhine-Engine -H runtime/history.txt -m runtime/move.txt
 
 # Sandbox for quick tests: ./build/sandbox  ->  writes runtime/test.txt
-add_executable(sandbox tests/sandbox.cpp)
-target_link_libraries(sandbox PRIVATE alekhine_core)
+#add_executable(sandbox tests/sandbox.cpp)
+#target_link_libraries(sandbox PRIVATE alekhine_core)

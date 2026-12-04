@@ -6,6 +6,7 @@
 #include <string>
 
 class piece_t;
+class board_t;
 
 enum class flag_t : uint8_t { QUIET, DOUBLE_PUSH, CASTLE, EN_PASSANT };
 
