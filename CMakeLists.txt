@@ -17,7 +17,8 @@ target_sources(alekhine_core PRIVATE
   src/core/board.cpp
   src/core/piece.cpp
   src/io/uci.cpp
-  src/engine/random_player.cpp) #add all .cpp files here for compilation
+  src/engine/random_player.cpp
+  src/engine/depth1_player.cpp) #add all .cpp files here for compilation
 
 target_include_directories(alekhine_core PUBLIC src)
 target_compile_options(alekhine_core PRIVATE -Wall -Wextra -Wpedantic)

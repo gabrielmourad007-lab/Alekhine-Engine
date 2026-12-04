@@ -24,7 +24,6 @@ public:
     color_t side_to_move = color_t::WHITE;
     uint8_t castling = 0b1111; // WK=1, WQ=2, BK=4, BQ=8
     int ep_square = -1;
-    int since_last_capture = 0;
 
     board_t();
 

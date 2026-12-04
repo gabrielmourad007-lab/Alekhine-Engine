@@ -69,7 +69,6 @@ void board_t::set_starting_position() {
     castling = 0b1111;
     ep_square = -1;
     history = {};
-    since_last_capture = 0;
 }
 
 bool board_t::can_castle(color_t c, bool kingside) const {
@@ -90,8 +89,6 @@ void board_t::apply_move(const move_t &m) {
 
     int capture_sq = m.flag() == flag_t::EN_PASSANT ? m.from_extra() : m.to();
     history.push(played_move_t(m, squares[capture_sq], castling, ep_square));
-    if(squares[capture_sq] == nullptr) since_last_capture++;
-    else since_last_capture = 0;
 
     if (m.flag() == flag_t::EN_PASSANT)
         squares[capture_sq] = nullptr;

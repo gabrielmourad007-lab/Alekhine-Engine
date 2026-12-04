@@ -4,7 +4,7 @@
 #include <string_view>
 #include <vector>
 
-#include "engine/random_player.hpp"
+#include "engine/depth1_player.hpp"
 
 
 int main(int argc, char* argv[]){
@@ -41,8 +41,8 @@ int main(int argc, char* argv[]){
     }
 
 
-    random_player_t random_bot;
-    move_t best = random_bot.choose_move(board, config_t{});
+    depth1_player_t depth1_bot;
+    move_t best = depth1_bot.choose_move(board, config_t{});
     fout<<uci::to_uci(best)<<"\n";
     
     return 0;

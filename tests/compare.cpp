@@ -1,4 +1,5 @@
 #include "../src/engine/random_player.hpp"
+#include "../src/engine/depth1_player.hpp"
 
 #include <fstream>
 #include <filesystem>
@@ -16,8 +17,10 @@ int main(int argc, char* argv[]) {
 
     board_t board;
 
-    random_player_t p1;
-    random_player_t p2;
+    depth1_player_t depth1_bot;
+    random_player_t random_bot;
+    player_t *p1 = &depth1_bot;
+    player_t *p2 = &random_bot;
 
     const int total_games = 500;
     int wins = 0;
@@ -27,13 +30,12 @@ int main(int argc, char* argv[]) {
     for(int i = 0; i < total_games; i++){
         board.set_starting_position();
         bool w = rand()%2==0;
-        player_t* white = &(w ? p1 : p2);
-        player_t* black = &(w ? p2 : p1);
+        player_t* white = w ? p1 : p2;
+        player_t* black = w ? p2 : p1;
         int k;
         for(k = 0; k < 400; k++){
             color_t us = board.side_to_move;
             player_t* curr = us == color_t::WHITE ? white : black;
-            if(board.since_last_capture == 50){draws++; break;}
             if(board.legal_moves().empty()){
                 const bool in_check = board.is_square_attacked(board.find_king(us), board.opposite(us));
                 if(!in_check) {draws++; break;}

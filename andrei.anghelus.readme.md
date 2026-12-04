@@ -12,5 +12,7 @@ Github: AnghelusAndrei
  - move history
  - attacking and check detection
  - refactored board and move classes
- - setup a simple start to the main architecture
- - setup a simple test cpp file comparing 2 players
+ - setup a starting point to the main architecture: core, core/player -> player types, io, tests
+ - setup a test cpp file comparing 2 players
+ - fixed an issue with the random player acting deterministic
+ - added depth1_player_t with a depth 1 search, piece value evaluation and 1 move checkmate
