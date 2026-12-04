@@ -5,7 +5,10 @@
 
 namespace uci{
 
-move_t from_uci(const std::string& s, board_t &board) {
+move_t from_uci(const std::string& text, board_t &board) {
+    std::string s = text;
+    if (s.size() == 5 && s[4] == 'n')
+        s[4] = 'k';
     for (const move_t& m : board.legal_moves())
         if (to_uci(m) == s) return m;
     throw std::runtime_error("Illegal move: " + s);
@@ -27,7 +30,7 @@ std::string to_uci(const move_t &m) {
         s += 'b';
     }
     else if ( m.promotion() == type_t::KNIGHT) {
-        s += 'n';
+        s += 'k';
     }
     return s;
 }

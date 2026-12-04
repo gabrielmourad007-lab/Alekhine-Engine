@@ -24,6 +24,8 @@ target_compile_options(alekhine_core PRIVATE -Wall -Wextra -Wpedantic)
 
 add_executable(Alekhine-Engine src/main.cpp)
 target_link_libraries(Alekhine-Engine PRIVATE alekhine_core)
+add_executable(perft tests/perft.cpp)
+target_link_libraries(perft PRIVATE alekhine_core)
 
 
 #cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
